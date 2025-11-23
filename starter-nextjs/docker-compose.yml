@@ -1,0 +1,27 @@
+# Docker Compose pour PostgreSQL
+
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: starter-nextjs-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: starter_nextjs
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - starter-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  starter-network:
+    driver: bridge

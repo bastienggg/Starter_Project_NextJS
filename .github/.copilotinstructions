@@ -1,0 +1,399 @@
+# Copilot Instructions - Starter Next.js Project
+
+## 📋 État du Projet
+
+### ✅ Configuration de Base Complétée
+
+- [x] Next.js (App Router) - v16.0.3
+- [x] TypeScript - v5
+- [x] TailwindCSS - v4
+- [x] ESLint - v9
+- [x] ShadCN UI - Configuré avec composants de base
+- [x] Server Actions activées dans `next.config.ts`
+- [x] React Compiler activé
+
+### ✅ Database & ORM (Prisma + PostgreSQL) Complétée
+
+- [x] PostgreSQL (Docker Compose configuré)
+- [x] Prisma installé - v7.0.0
+- [x] `schema.prisma` avec modèle User de base
+- [x] Migrations prêtes à être appliquées
+- [x] Seed configuré (sans données par défaut)
+- [x] Singleton Prisma Client (`lib/prisma.ts`)
+- [x] Exemple de requêtes dans Server Components (`app/users/page.tsx`)
+
+### ✅ Server Actions Complétées
+
+- [x] Directive `"use server"` pour mutations sans API
+- [x] Validation des données avec Zod
+- [x] Système de retour structuré (ActionResponse)
+- [x] Server Actions CRUD pour User (create, update, delete, get)
+- [x] Revalidation automatique avec `revalidatePath`
+- [x] Gestion d'erreurs complète
+- [x] Sécurisation avec authentification (NextAuth)
+
+### ✅ Auth (NextAuth.js) Complétée
+
+- [x] NextAuth.js v5 avec Prisma Adapter
+- [x] Providers : Credentials (email/password) + Google OAuth
+- [x] Session accessible via `auth()` dans Server Components
+- [x] Middleware de protection des routes (`/dashboard`, `/admin`)
+- [x] Page de connexion personnalisée avec ShadCN UI
+- [x] Helpers d'authentification (`requireAuth`, `requireAdmin`, `getCurrentUser`)
+- [x] Types TypeScript étendus pour Session et User
+- [ ] Fonctionnalités avancées (reset password, email verification, 2FA) - à venir
+
+### ✅ Sécurité Complétée
+
+- [x] Vérification de session dans toutes les Server Actions
+- [x] Rate limiting in-memory pour les endpoints sensibles
+- [x] Séparation des environnements (.env.local / .env.production)
+- [x] Security helpers (sanitization, token generation, ownership checks)
+- [x] Rate limits : LOGIN (5/h), SIGNUP (3/h), MUTATION (10/min), QUERY (30/min)
+
+### ✅ Observabilité Complétée
+
+- [x] Pino logger avec pretty-print en développement
+- [x] Logs structurés (Server Actions, Auth, Erreurs, Requêtes)
+- [x] Health check endpoint (`/_health`) avec checks : Database, Memory, Uptime, Version
+- [x] Instrumentation du code (auth.actions, user.actions)
+- [x] Format JSON en production, colorisé en développement
+
+### ✅ Tests Complétés
+
+- [x] Jest configuré avec @testing-library/react
+- [x] Tests unitaires (utils, validations, security helpers)
+- [x] Configuration jest.config.ts + jest.setup.ts
+- [x] Scripts npm : test, test:watch, test:coverage
+- [x] Tests exemples dans `src/lib/__tests__/`
+
+### ✅ Qualité Code Complétée
+
+- [x] ESLint 9 configuré (Next.js + TypeScript)
+- [x] Templates GitHub (.github/ISSUE_TEMPLATE, PULL_REQUEST_TEMPLATE)
+- [x] .copilotinstructions complet et maintenu
+- [x] Documentation structurée (README, DOCKER, ENV, DEPLOYMENT)
+
+### ✅ Docker & Déploiement Complétés
+
+- [x] Dockerfile multi-stage optimisé (Node Alpine, non-root user)
+- [x] docker-compose.prod.yml (web + PostgreSQL)
+- [x] Health checks configurés
+- [x] Volumes persistants pour PostgreSQL
+- [x] .dockerignore complet
+- [x] Documentation DEPLOYMENT.md
+
+### 📦 Composants ShadCN Installés
+
+- Button
+- Card
+- Input
+- Label
+- Dialog
+- Dropdown Menu
+- Sonner (Toast notifications)
+
+## 🏗️ Architecture du Projet
+
+```
+starter-nextjs/
+├── src/
+│   ├── app/                    # Routes Next.js (App Router)
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   ├── users/page.tsx     # Exemple avec Prisma
+│   │   ├── dashboard/page.tsx # Protected dashboard
+│   │   ├── auth/signin/page.tsx # Custom login page
+│   │   ├── api/auth/[...nextauth]/route.ts # NextAuth handler
+│   │   ├── _health/route.ts   # Health check endpoint
+│   │   └── globals.css
+│   ├── components/
+│   │   ├── ui/                 # Composants ShadCN UI
+│   │   ├── shared/             # Composants réutilisables (Header, Footer, Nav, etc.)
+│   │   └── features/           # Composants par fonctionnalité (auth/, dashboard/, etc.)
+│   ├── lib/
+│   │   ├── utils.ts           # Utilitaires (cn, etc.)
+│   │   ├── prisma.ts          # Singleton Prisma Client
+│   │   ├── auth.ts            # NextAuth configuration
+│   │   ├── auth-helpers.ts    # Auth helpers (getCurrentUser, requireAuth, etc.)
+│   │   ├── rate-limiter.ts    # In-memory rate limiting
+│   │   ├── security.ts        # Security helpers
+│   │   ├── logger.ts          # Pino logger configuration
+│   │   ├── hooks/             # Custom React hooks
+│   │   ├── actions/           # Server Actions Next.js
+│   │   │   ├── user.actions.ts # CRUD User
+│   │   │   └── auth.actions.ts # Login actions
+│   │   └── validations/       # Schémas Zod
+│   │       └── user.validation.ts
+│   ├── types/                 # Types et interfaces TypeScript
+│   │   ├── user.types.ts      # Types User
+│   │   ├── action.types.ts    # ActionResponse
+│   │   └── next-auth.d.ts     # Extended NextAuth types
+│   ├── constants/             # Constantes globales, config, enums
+│   ├── services/              # Services et API clients
+│   └── generated/             # Code généré (Prisma Client)
+│       └── prisma/
+├── prisma/
+│   ├── schema.prisma          # Schéma de la base de données
+│   ├── migrations/            # Migrations Prisma
+│   └── seed.ts                # Script de seed
+├── public/                    # Assets statiques
+├── docker-compose.yml         # PostgreSQL Docker
+├── middleware.ts              # NextAuth middleware
+├── .env.local                 # Development environment
+├── .env.production            # Production environment template
+├── .env.example               # Public environment template
+└── Configuration files...
+```
+
+## 🎯 Conventions de Développement
+
+### Composants
+
+- **Server Components par défaut** : Tous les composants dans `/app` sont des Server Components sauf indication contraire
+- **Client Components** : Utiliser `"use client"` uniquement quand nécessaire (interactivité, hooks, événements)
+- **Server Actions** : Placer dans `lib/actions/` avec directive `"use server"`
+
+### Server Actions
+
+- **Validation** : Toujours valider les données avec Zod avant traitement
+- **Retour structuré** : Utiliser `ActionResponse<T>` pour un retour cohérent (success/error)
+- **Revalidation** : Utiliser `revalidatePath()` après chaque mutation pour rafraîchir le cache
+- **Gestion d'erreurs** : Capturer et retourner les erreurs de manière explicite
+- **Typage** : Les paramètres doivent être `unknown` et validés avec Zod
+
+### Organisation
+
+- **components/ui/** : Composants ShadCN uniquement
+- **components/shared/** : Composants réutilisables à travers l'app (Header, Footer, etc.)
+- **components/features/** : Organiser par feature (auth/, dashboard/, profile/, etc.)
+- **lib/actions/** : Server Actions organisées par domaine (auth.actions.ts, user.actions.ts, etc.)
+- **lib/hooks/** : Custom hooks React (useAuth, useDebounce, etc.)
+- **types/** : Types TypeScript par domaine (user.types.ts, api.types.ts, etc.)
+- **services/** : Logique métier et appels API (api.service.ts, etc.)
+
+### Nomenclature
+
+- **Fichiers** : kebab-case pour les fichiers (user-profile.tsx)
+- **Composants** : PascalCase (UserProfile)
+- **Fonctions/variables** : camelCase (getUserData)
+- **Types/Interfaces** : PascalCase (UserData, ApiResponse)
+- **Constants** : UPPER_SNAKE_CASE (API_BASE_URL)
+
+## 🔧 Configuration Technique
+
+### Next.js Config
+
+```typescript
+{
+  reactCompiler: true,
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "2mb"
+    }
+  }
+}
+```
+
+### TypeScript
+
+- Mode strict activé
+- Paths alias: `@/*` → `./src/*`
+
+### Tailwind CSS
+
+- Version 4
+- Configuration dans `postcss.config.mjs`
+
+### Prisma & PostgreSQL
+
+- **ORM** : Prisma v7.0.0
+- **Database** : PostgreSQL (Docker)
+- **Client Location** : `src/generated/prisma`
+- **Singleton Pattern** : `lib/prisma.ts` (évite la recréation en dev)
+
+#### Modèle User de Base
+
+```prisma
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String?
+  image     String?
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+```
+
+#### Scripts Prisma
+
+```bash
+npm run db:generate  # Générer le client Prisma
+npm run db:migrate   # Créer et appliquer une migration
+npm run db:push      # Push le schema sans migration (dev)
+npm run db:seed      # Seed la base de données
+npm run db:studio    # Ouvrir Prisma Studio
+```
+
+#### Docker PostgreSQL
+
+```bash
+docker-compose up -d    # Démarrer PostgreSQL
+docker-compose down     # Arrêter PostgreSQL
+docker-compose down -v  # Arrêter et supprimer les volumes
+```
+
+**Configuration** : Voir `DOCKER.md` pour plus de détails
+
+### Server Actions
+
+#### Exemple d'utilisation
+```typescript
+// lib/actions/user.actions.ts
+"use server";
+
+import prisma from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+import { createUserSchema } from "@/lib/validations/user.validation";
+import { successResponse, errorResponse } from "@/types/action.types";
+
+export async function createUser(data: unknown) {
+  try {
+    const validatedData = createUserSchema.parse(data);
+    const user = await prisma.user.create({ data: validatedData });
+    revalidatePath("/users");
+    return successResponse(user, "Utilisateur créé");
+  } catch (error) {
+    return errorResponse("Erreur lors de la création");
+  }
+}
+```
+
+#### ActionResponse
+Type de retour standardisé pour toutes les Server Actions :
+```typescript
+type ActionResponse<T> =
+  | { success: true; data: T; message?: string }
+  | { success: false; error: string; fieldErrors?: Record<string, string[]> };
+```
+
+#### Server Actions disponibles
+- `createUser(data)` - Créer un utilisateur (ADMIN uniquement)
+- `updateUser(id, data)` - Mettre à jour un utilisateur (self ou ADMIN)
+- `deleteUser(id)` - Supprimer un utilisateur (ADMIN uniquement)
+- `getUserById(id)` - Récupérer un utilisateur
+- `getUsers()` - Récupérer tous les utilisateurs
+- `loginWithCredentials(email, password)` - Connexion avec email/password
+- `loginWithGoogle()` - Connexion avec Google OAuth
+
+## 🔒 Sécurité
+
+### Rate Limiting
+Limites configurées dans `lib/rate-limiter.ts` :
+- **LOGIN** : 5 requêtes / heure
+- **SIGNUP** : 3 requêtes / heure
+- **MUTATION** : 10 requêtes / minute
+- **QUERY** : 30 requêtes / minute
+
+### Security Helpers (`lib/security.ts`)
+- `secureAction()` - Wrapper pour sécuriser les Server Actions
+- `checkResourceOwnership()` - Vérifier la propriété d'une ressource
+- `sanitizeString()` - Nettoyer les chaînes de caractères
+- `isValidEmail()` - Valider les emails
+- `generateSecureToken()` - Générer des tokens sécurisés
+
+### Environment Separation
+- `.env.local` : Développement (Git ignored)
+- `.env.production` : Production template
+- `.env.example` : Template public
+
+## 📊 Observabilité
+
+### Logging (Pino)
+Logger configuré dans `lib/logger.ts` avec adaptation automatique à l'environnement :
+- **Développement** : Pretty-print colorisé avec timestamps
+- **Production** : JSON structuré pour agrégation
+
+### Log Helpers
+```typescript
+// Logger une Server Action
+logAction("user.create", { userId: "123", status: "success" });
+
+// Logger une erreur
+logError(error, { action: "createUser", userId: "123" });
+
+// Logger l'authentification
+logAuth("login", "user@example.com", { method: "credentials" });
+
+// Logger une requête HTTP
+logRequest(req, res, { duration: 150 });
+```
+
+### Health Check
+Endpoint disponible sur `/_health` :
+```json
+{
+  "status": "healthy",
+  "timestamp": "2024-01-15T10:30:00.000Z",
+  "checks": {
+    "database": { "status": "healthy", "latency": 45 },
+    "memory": { "status": "healthy", "usage": 65.4 }
+  },
+  "uptime": 3600,
+  "version": "0.1.0"
+}
+```
+
+Statuts HTTP :
+- `200` : Healthy
+- `503` : Degraded / Unhealthy
+
+## 📝 Prochaines Étapes Possibles
+
+Les éléments suivants pourront être ajoutés selon les besoins :
+
+- [x] Authentification (NextAuth.js v5)
+- [x] Base de données (Prisma + PostgreSQL)
+- [x] Server Actions avec validation Zod
+- [x] Sécurité (Rate limiting, environment separation, security helpers)
+- [x] Observabilité (Pino logging, health check)
+- [ ] Gestion d'état (Zustand, Jotai, etc.)
+- [ ] Formulaires (React Hook Form)
+- [ ] API Routes additionnelles
+- [ ] Tests (Jest, Vitest, Playwright)
+- [ ] CI/CD
+- [ ] Internationalisation (i18n)
+- [ ] Email (Resend, SendGrid)
+- [ ] File upload (UploadThing, S3)
+- [ ] Caching avancé (Redis)
+
+## 💡 Bonnes Pratiques
+
+1. Utiliser les Server Components par défaut pour de meilleures performances
+2. N'utiliser Client Components que quand nécessaire
+3. Centraliser les Server Actions dans `lib/actions/`
+4. Typer strictement avec TypeScript
+5. **Toujours valider avec Zod** avant de traiter les données dans les Server Actions
+6. **Utiliser ActionResponse** pour un retour cohérent (success/error)
+7. **Revalider le cache** avec `revalidatePath()` après chaque mutation
+8. **Requêtes Prisma dans Server Components** : Faire les requêtes directement dans les composants serveur pour de meilleures performances
+9. **Singleton Prisma** : Toujours utiliser `import prisma from "@/lib/prisma"` pour éviter les problèmes de connexions multiples
+10. **Auth checks** : Toujours vérifier l'authentification avec `getCurrentUser()` dans les Server Actions
+11. **Rate limiting** : Appliquer sur les endpoints sensibles (login, signup, mutations critiques)
+12. **Logging** : Utiliser les helpers Pino pour tracer les actions importantes et erreurs
+13. Utiliser les composants ShadCN comme base, créer des variantes dans `shared/` si besoin
+14. Organiser le code par feature pour faciliter la scalabilité
+15. Documenter les fonctions complexes
+16. Utiliser les imports absolus avec `@/`
+
+---
+
+**Dernière mise à jour** : 24 décembre 2024
+**Version** : 0.1.0
